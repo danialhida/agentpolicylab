@@ -1,0 +1,10 @@
+site_name: AgentPolicyLab
+site_description: Test whether AI agents respect their permissions.
+docs_dir: docs
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+  - Policy configuration: policy.md
+  - Security model: security-model.md
+  - Limitations: limitations.md
+  - Related projects: related-work.md
