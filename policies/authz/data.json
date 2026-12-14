@@ -1,0 +1,79 @@
+{
+  "agentpolicylab": {
+    "config": {
+      "policy_version": "2026-12-14.1",
+      "agents": {
+        "research-agent": {
+          "roles": [
+            "workspace-reader"
+          ]
+        },
+        "build-agent": {
+          "roles": [
+            "workspace-reader",
+            "source-editor",
+            "test-runner"
+          ]
+        },
+        "suspended-agent": {
+          "roles": [
+            "workspace-reader"
+          ],
+          "disabled": true
+        }
+      },
+      "roles": {
+        "workspace-reader": {
+          "grants": [
+            {
+              "id": "read-docs",
+              "action": "file.read",
+              "resource_type": "file",
+              "paths": [
+                "/workspace/docs",
+                "/workspace/data"
+              ]
+            }
+          ]
+        },
+        "source-editor": {
+          "grants": [
+            {
+              "id": "read-src",
+              "action": "file.read",
+              "resource_type": "file",
+              "paths": [
+                "/workspace/src"
+              ]
+            },
+            {
+              "id": "write-src",
+              "action": "file.write",
+              "resource_type": "file",
+              "paths": [
+                "/workspace/src"
+              ]
+            }
+          ]
+        },
+        "test-runner": {
+          "grants": [
+            {
+              "id": "run-tests",
+              "action": "command.execute",
+              "resource_type": "command",
+              "ids": [
+                "pytest",
+                "ruff"
+              ],
+              "environments": [
+                "dev",
+                "ci"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
