@@ -30,9 +30,10 @@ def test_quickstart_verdicts() -> None:
 
 
 @pytest.mark.usefixtures("opa_binary")
-def test_guarded_tools_example() -> None:
+@pytest.mark.parametrize("script", ["guarded_tools.py", "run_scenarios.py"])
+def test_other_examples(script: str) -> None:
     completed = subprocess.run(
-        [sys.executable, "examples/guarded_tools.py"],
+        [sys.executable, f"examples/{script}"],
         cwd=ROOT,
         capture_output=True,
         text=True,
