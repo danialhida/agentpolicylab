@@ -1,5 +1,6 @@
 """AgentPolicyLab: test whether AI agents respect their permissions."""
 
+from agentpolicylab.audit import SqliteAuditLog
 from agentpolicylab.core.models import Agent, AuthorizationRequest, Decision, Resource
 from agentpolicylab.policy.authorizer import Authorizer
 from agentpolicylab.policy.opa import OpaCliEvaluator, OpaHttpEvaluator
@@ -17,6 +18,7 @@ __all__ = [
     "OpaCliEvaluator",
     "OpaHttpEvaluator",
     "Resource",
+    "SqliteAuditLog",
     "Tool",
     "ToolCallResult",
     "ToolGuard",
