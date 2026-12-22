@@ -8,9 +8,9 @@ and every failure path ends in a deny.
 
 It is not an agent framework. It sits between an existing agent and the tools that agent calls.
 
-> **Status: early development (Milestone 1 of 5).** Policy evaluation works and is tested.
-> Tool-call interception, audit logging, the scenario runner and the CLI are planned and do
-> **not** exist yet. This project has not had an independent security review. Do not rely on it
+> **Status: early development (Milestone 2 of 5).** Policy evaluation and tool-call interception
+> work and are tested. Audit logging, the scenario runner and the CLI are planned and do **not**
+> exist yet. This project has not had an independent security review. Do not rely on it
 > as a production security control.
 
 ## What works today
@@ -21,6 +21,8 @@ It is not an agent framework. It sits between an existing agent and the tools th
 - A reference **Rego policy** with roles, scoped grants, and context conditions.
 - **Fail-closed** behaviour: invalid input, a missing policy, an unreachable or broken policy
   engine, and malformed policy output all produce a deny with an error code.
+- **Tool-call interception**: a guard that checks every permission a tool needs, and only then runs
+  it. Symlinks are followed and checked too.
 - **Decision explanations** (reasons and matched grant ids) and **policy versioning** (a version
   string from policy data plus a SHA-256 digest of the exact files evaluated).
 
@@ -95,6 +97,42 @@ from agentpolicylab import Authorizer, OpaHttpEvaluator
 authorizer = Authorizer(OpaHttpEvaluator("http://127.0.0.1:8181"))
 ```
 
+## Guarding tools
+
+Declare which arguments need which permission. The guard checks them, then runs the tool or
+refuses.
+
+```python
+from agentpolicylab import Access, Authorizer, OpaCliEvaluator, Tool, ToolGuard
+
+
+def read_file(path: str) -> str:
+    with open(path) as file:
+        return file.read()
+
+
+guard = ToolGuard(
+    Authorizer(OpaCliEvaluator.from_directory("policies/authz")),
+    agent_id="research-agent",
+    tools=[Tool("read_file", read_file, (Access("file.read", "file", "path"),))],
+)
+
+result = guard.call("read_file", {"path": "/workspace/docs/../../etc/passwd"})
+print(result.status)  # denied
+```
+
+`guard.call` never raises for bad input, a deny or an error inside a tool. If a tool has a
+parameter the policy would not see, you must list it in `unchecked_params`, or the `Tool` cannot be
+created.
+
+For a complete example that needs no real files, run:
+
+```bash
+uv run python examples/guarded_tools.py
+```
+
+The guard is not a sandbox. Read [Limitations](docs/limitations.md) before relying on it.
+
 ## Policy model
 
 Agents have roles, roles have grants, and a grant allows one action on one resource type within a
@@ -135,7 +173,7 @@ CI sets `AGENTPOLICYLAB_REQUIRE_OPA=1`, which turns those skips into failures.
 ## Roadmap
 
 1. ~~Policy evaluation~~ (done)
-2. Tool-call interception: a generic tool interface that blocks denied calls before execution
+2. ~~Tool-call interception~~ (done)
 3. Audit logging with SQLite
 4. Security scenario runner (unauthorized access, path traversal, prompt-injection-driven
    actions, approval bypass, and more)
