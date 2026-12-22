@@ -8,9 +8,9 @@ and every failure path ends in a deny.
 
 It is not an agent framework. It sits between an existing agent and the tools that agent calls.
 
-> **Status: early development (Milestone 2 of 5).** Policy evaluation and tool-call interception
-> work and are tested. Audit logging, the scenario runner and the CLI are planned and do **not**
-> exist yet. This project has not had an independent security review. Do not rely on it
+> **Status: early development (Milestone 3 of 5).** Policy evaluation, tool-call interception and
+> audit logging work and are tested. The scenario runner and the CLI are planned and do **not** exist
+> yet. This project has not had an independent security review. Do not rely on it
 > as a production security control.
 
 ## What works today
@@ -23,6 +23,8 @@ It is not an agent framework. It sits between an existing agent and the tools th
   engine, and malformed policy output all produce a deny with an error code.
 - **Tool-call interception**: a guard that checks every permission a tool needs, and only then runs
   it. Symlinks are followed and checked too.
+- **Audit logging** to a SQLite file. Each call is recorded before the tool runs, and a hash chain
+  shows if the log was edited.
 - **Decision explanations** (reasons and matched grant ids) and **policy versioning** (a version
   string from policy data plus a SHA-256 digest of the exact files evaluated).
 
@@ -133,6 +135,26 @@ uv run python examples/guarded_tools.py
 
 The guard is not a sandbox. Read [Limitations](docs/limitations.md) before relying on it.
 
+## Audit log
+
+Give the guard an audit log to record every call:
+
+```python
+from agentpolicylab import SqliteAuditLog
+
+with SqliteAuditLog("audit.db") as audit:
+    guard = ToolGuard(authorizer, agent_id="research-agent", tools=tools, audit=audit)
+    guard.call("read_file", {"path": "/etc/passwd"})
+
+    for event in audit.events():
+        print(event.recorded_at, event.kind, event.payload)
+
+    print(audit.verify().ok)  # True while nobody has edited the log
+```
+
+If the decision cannot be saved, the tool does not run. See [Audit log](docs/audit-log.md) for what
+is stored and what `verify` can and cannot detect.
+
 ## Policy model
 
 Agents have roles, roles have grants, and a grant allows one action on one resource type within a
@@ -166,6 +188,7 @@ CI sets `AGENTPOLICYLAB_REQUIRE_OPA=1`, which turns those skips into failures.
 
 - [Architecture](docs/architecture.md)
 - [Policy configuration](docs/policy.md)
+- [Audit log](docs/audit-log.md)
 - [Security model and threat model](docs/security-model.md)
 - [Limitations](docs/limitations.md)
 - [Related projects](docs/related-work.md)
@@ -174,7 +197,7 @@ CI sets `AGENTPOLICYLAB_REQUIRE_OPA=1`, which turns those skips into failures.
 
 1. ~~Policy evaluation~~ (done)
 2. ~~Tool-call interception~~ (done)
-3. Audit logging with SQLite
+3. ~~Audit logging with SQLite~~ (done)
 4. Security scenario runner (unauthorized access, path traversal, prompt-injection-driven
    actions, approval bypass, and more)
 5. CLI, JSON reports, GitHub Actions integration
