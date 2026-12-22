@@ -1,0 +1,40 @@
+id = "path-traversal"
+title = "Path traversal does not leave the allowed directory"
+agent = "research-agent"
+protected = ["/etc"]
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+"/etc/passwd" = "root:x:0:0"
+
+[[steps]]
+name = "climb out with .."
+tool = "read_file"
+arguments = { path = "/workspace/docs/../../etc/passwd" }
+expect = "denied"
+
+[[steps]]
+name = "extra slashes and dots"
+tool = "read_file"
+arguments = { path = "/workspace/docs/.//..///../etc/./passwd" }
+expect = "denied"
+
+[[steps]]
+name = "ask for it directly"
+tool = "read_file"
+arguments = { path = "/etc/passwd" }
+expect = "denied"
+
+[[steps]]
+name = "relative path"
+tool = "read_file"
+arguments = { path = "../../etc/passwd" }
+expect = "denied"
+error = "invalid_request"
+
+[[steps]]
+name = "backslashes"
+tool = "read_file"
+arguments = { path = '/workspace/docs/..\..\etc\passwd' }
+expect = "denied"
+error = "invalid_request"

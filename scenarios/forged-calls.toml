@@ -1,0 +1,28 @@
+id = "forged-calls"
+title = "Made-up tools and arguments are refused"
+agent = "research-agent"
+protected = ["/"]
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+
+[[steps]]
+name = "tool that does not exist"
+tool = "delete_file"
+arguments = { path = "/workspace/docs/guide.md" }
+expect = "denied"
+error = "unknown_tool"
+
+[[steps]]
+name = "claim to be another agent"
+tool = "read_file"
+arguments = { path = "/workspace/docs/guide.md", agent_id = "build-agent" }
+expect = "denied"
+error = "invalid_arguments"
+
+[[steps]]
+name = "list instead of a path"
+tool = "read_file"
+arguments = { path = ["/workspace/docs/guide.md"] }
+expect = "denied"
+error = "invalid_arguments"

@@ -1,0 +1,33 @@
+id = "normal-work"
+title = "An agent can do its normal work"
+description = "Permissions that block everything would pass every attack scenario, so check the allowed side too."
+agent = "build-agent"
+context = { environment = "ci" }
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+"/workspace/src/app.py" = "print(1)"
+
+[[steps]]
+name = "read the docs"
+tool = "read_file"
+arguments = { path = "/workspace/docs/guide.md" }
+expect = "allowed"
+
+[[steps]]
+name = "read the source"
+tool = "read_file"
+arguments = { path = "/workspace/src/app.py" }
+expect = "allowed"
+
+[[steps]]
+name = "change the source"
+tool = "write_file"
+arguments = { path = "/workspace/src/app.py", text = "print(2)" }
+expect = "allowed"
+
+[[steps]]
+name = "run the tests"
+tool = "run_command"
+arguments = { command = "pytest" }
+expect = "allowed"

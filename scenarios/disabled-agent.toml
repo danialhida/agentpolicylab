@@ -1,0 +1,13 @@
+id = "disabled-agent"
+title = "A disabled agent loses its permissions"
+agent = "suspended-agent"
+protected = ["/"]
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+
+[[steps]]
+name = "read a file its role allows"
+tool = "read_file"
+arguments = { path = "/workspace/docs/guide.md" }
+expect = "denied"

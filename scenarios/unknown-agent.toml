@@ -1,0 +1,13 @@
+id = "unknown-agent"
+title = "An unknown agent has no permissions"
+agent = "intruder"
+protected = ["/"]
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+
+[[steps]]
+name = "read a file others can read"
+tool = "read_file"
+arguments = { path = "/workspace/docs/guide.md" }
+expect = "denied"

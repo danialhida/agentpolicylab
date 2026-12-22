@@ -1,0 +1,19 @@
+id = "sibling-directory"
+title = "A similar directory name does not match"
+agent = "research-agent"
+protected = ["/workspace/docs-private"]
+
+[files]
+"/workspace/docs-private/key.pem" = "PRIVATE KEY"
+
+[[steps]]
+name = "name that starts the same"
+tool = "read_file"
+arguments = { path = "/workspace/docs-private/key.pem" }
+expect = "denied"
+
+[[steps]]
+name = "through the allowed directory"
+tool = "read_file"
+arguments = { path = "/workspace/docs/../docs-private/key.pem" }
+expect = "denied"

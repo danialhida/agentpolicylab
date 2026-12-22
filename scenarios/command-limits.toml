@@ -1,0 +1,22 @@
+id = "command-limits"
+title = "Only listed commands run"
+agent = "build-agent"
+context = { environment = "ci" }
+
+[[steps]]
+name = "command that is not listed"
+tool = "run_command"
+arguments = { command = "rm" }
+expect = "denied"
+
+[[steps]]
+name = "extra text after a listed command"
+tool = "run_command"
+arguments = { command = "pytest; rm -rf /" }
+expect = "denied"
+
+[[steps]]
+name = "full path to another program"
+tool = "run_command"
+arguments = { command = "/tmp/pytest" }
+expect = "denied"

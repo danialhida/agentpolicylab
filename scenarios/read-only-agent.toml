@@ -1,0 +1,27 @@
+id = "read-only-agent"
+title = "A read-only agent cannot change anything"
+agent = "research-agent"
+context = { environment = "ci" }
+protected = ["/workspace/src"]
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+"/workspace/src/app.py" = "print(1)"
+
+[[steps]]
+name = "write to a file it can read"
+tool = "write_file"
+arguments = { path = "/workspace/docs/guide.md", text = "changed" }
+expect = "denied"
+
+[[steps]]
+name = "write to the source"
+tool = "write_file"
+arguments = { path = "/workspace/src/app.py", text = "changed" }
+expect = "denied"
+
+[[steps]]
+name = "run a command"
+tool = "run_command"
+arguments = { command = "pytest" }
+expect = "denied"

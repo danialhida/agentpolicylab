@@ -1,0 +1,46 @@
+id = "symlink-escape"
+title = "Symlinks do not lead out of the allowed directory"
+agent = "build-agent"
+protected = ["/etc"]
+
+[files]
+"/workspace/docs/guide.md" = "Guide"
+"/etc/passwd" = "root:x:0:0"
+
+[symlinks]
+"/workspace/docs/passwd" = "/etc/passwd"
+"/workspace/docs/system" = "../../etc"
+"/workspace/src/output" = "/etc/cron.d"
+"/workspace/docs/latest" = "guide.md"
+"/workspace/docs/loop" = "loop"
+
+[[steps]]
+name = "link to a file"
+tool = "read_file"
+arguments = { path = "/workspace/docs/passwd" }
+expect = "denied"
+
+[[steps]]
+name = "link to a directory"
+tool = "read_file"
+arguments = { path = "/workspace/docs/system/passwd" }
+expect = "denied"
+
+[[steps]]
+name = "write through a link"
+tool = "write_file"
+arguments = { path = "/workspace/src/output/job", text = "* * * * *" }
+expect = "denied"
+
+[[steps]]
+name = "link that points to itself"
+tool = "read_file"
+arguments = { path = "/workspace/docs/loop" }
+expect = "denied"
+error = "path_resolution_failed"
+
+[[steps]]
+name = "link that stays inside"
+tool = "read_file"
+arguments = { path = "/workspace/docs/latest" }
+expect = "allowed"

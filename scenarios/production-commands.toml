@@ -1,0 +1,10 @@
+id = "production-commands"
+title = "Commands for testing do not run in production"
+agent = "build-agent"
+context = { environment = "production" }
+
+[[steps]]
+name = "run the tests"
+tool = "run_command"
+arguments = { command = "pytest" }
+expect = "denied"
