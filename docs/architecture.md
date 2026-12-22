@@ -5,6 +5,7 @@
 | `agentpolicylab.core` | Validated request and decision models, and the error types |
 | `agentpolicylab.policy` | Loads policy, asks Open Policy Agent, turns every failure into a deny |
 | `agentpolicylab.tools` | Checks a tool call before the tool runs |
+| `agentpolicylab.audit` | Records tool calls in an append-only SQLite log |
 
 ## How a tool call is checked
 
@@ -16,7 +17,9 @@
 4. The `Authorizer` validates the request and asks an evaluator (`OpaCliEvaluator` or
    `OpaHttpEvaluator`) for a decision.
 5. For files, the guard follows symlinks. If the real path is different, it is checked as well.
-6. The tool runs only if every decision was an allow. It receives the checked values.
+6. If there is an audit log, the decision is saved. If that fails, the call is denied.
+7. The tool runs only if every decision was an allow. It receives the checked values.
+8. If there is an audit log, the result (succeeded or failed) is saved.
 
 ## Decisions
 

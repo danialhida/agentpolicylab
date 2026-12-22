@@ -24,6 +24,8 @@
 | Parameters the policy never sees | A `Tool` cannot be created until they are listed in `unchecked_params` |
 | OPA missing, slow, broken or unreachable | Denied, with an error code |
 | Malformed policy output | Denied |
+| A tool running without a record | With an audit log, the decision is saved first, and the call is denied if that fails |
+| Someone editing the audit log | The hash chain breaks. See [Audit log](audit-log.md) for the limits |
 | Environment secrets reaching a policy | The OPA process gets a minimal environment |
 
 Prompt injection is not detected. The aim is that an agent that has been tricked still cannot go

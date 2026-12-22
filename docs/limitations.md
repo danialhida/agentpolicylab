@@ -15,4 +15,7 @@
 - **No async tools.** They are rejected when the `Tool` is created.
 - **HTTP decisions have no digest.** An OPA server does not say which files it loaded, so only the
   policy version is recorded.
-- **No audit log yet.** The host application has to store the results if it needs them.
+- **The audit log is not tamper-proof.** Someone who can write to the file can rebuild the whole
+  chain. See [Audit log](audit-log.md).
+- **The audit log grows forever.** There is no rotation, and reading or verifying it loads every
+  event into memory.
