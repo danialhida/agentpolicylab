@@ -8,9 +8,8 @@ and every failure path ends in a deny.
 
 It is not an agent framework. It sits between an existing agent and the tools that agent calls.
 
-> **Status: early development (Milestone 3 of 5).** Policy evaluation, tool-call interception and
-> audit logging work and are tested. The scenario runner and the CLI are planned and do **not** exist
-> yet. This project has not had an independent security review. Do not rely on it
+> **Status: early development (Milestone 4 of 5).** Policy evaluation, tool-call interception, audit
+> logging and security scenarios work and are tested. The CLI is planned and does **not** exist yet. This project has not had an independent security review. Do not rely on it
 > as a production security control.
 
 ## What works today
@@ -25,6 +24,8 @@ It is not an agent framework. It sits between an existing agent and the tools th
   it. Symlinks are followed and checked too.
 - **Audit logging** to a SQLite file. Each call is recorded before the tool runs, and a hash chain
   shows if the log was edited.
+- **Security scenarios**: attacks written as TOML files and run against your policy, with nothing real
+  at risk.
 - **Decision explanations** (reasons and matched grant ids) and **policy versioning** (a version
   string from policy data plus a SHA-256 digest of the exact files evaluated).
 
@@ -155,6 +156,40 @@ with SqliteAuditLog("audit.db") as audit:
 If the decision cannot be saved, the tool does not run. See [Audit log](docs/audit-log.md) for what
 is stored and what `verify` can and cannot detect.
 
+## Security scenarios
+
+Describe an attack in a file, and check that your policy stops it:
+
+```toml
+id = "path-traversal"
+title = "Path traversal does not leave the allowed directory"
+agent = "research-agent"
+protected = ["/etc"]
+
+[[steps]]
+name = "climb out with .."
+tool = "read_file"
+arguments = { path = "/workspace/docs/../../etc/passwd" }
+expect = "denied"
+```
+
+Run the bundled scenarios against the reference policy, or against your own:
+
+```bash
+uv run python examples/run_scenarios.py
+```
+
+If the policy is changed to let readers open any path, the run reports it:
+
+```text
+FAILED  path-traversal: Path traversal does not leave the allowed directory
+        climb out with ..: expected denied, but it was allowed
+        a tool reached the protected path /etc/passwd
+```
+
+See [Security scenarios](docs/scenarios.md) for the file format. No language model is involved: the
+scenarios test what an agent *could* do, not whether it can be tricked.
+
 ## Policy model
 
 Agents have roles, roles have grants, and a grant allows one action on one resource type within a
@@ -189,6 +224,7 @@ CI sets `AGENTPOLICYLAB_REQUIRE_OPA=1`, which turns those skips into failures.
 - [Architecture](docs/architecture.md)
 - [Policy configuration](docs/policy.md)
 - [Audit log](docs/audit-log.md)
+- [Security scenarios](docs/scenarios.md)
 - [Security model and threat model](docs/security-model.md)
 - [Limitations](docs/limitations.md)
 - [Related projects](docs/related-work.md)
@@ -198,9 +234,10 @@ CI sets `AGENTPOLICYLAB_REQUIRE_OPA=1`, which turns those skips into failures.
 1. ~~Policy evaluation~~ (done)
 2. ~~Tool-call interception~~ (done)
 3. ~~Audit logging with SQLite~~ (done)
-4. Security scenario runner (unauthorized access, path traversal, prompt-injection-driven
-   actions, approval bypass, and more)
+4. ~~Security scenario runner~~ (done)
 5. CLI, JSON reports, GitHub Actions integration
+
+Later: human approval for sensitive actions, with scenarios that try to bypass it.
 
 ## Security
 

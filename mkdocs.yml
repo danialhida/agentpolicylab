@@ -6,6 +6,7 @@ nav:
   - Architecture: architecture.md
   - Policy configuration: policy.md
   - Audit log: audit-log.md
+  - Security scenarios: scenarios.md
   - Security model: security-model.md
   - Limitations: limitations.md
   - Related projects: related-work.md
