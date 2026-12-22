@@ -34,3 +34,7 @@ class PolicyEvaluationError(PolicyError):
 
 class AuditError(AgentPolicyLabError):
     """The audit log could not be opened, read or written."""
+
+
+class ScenarioError(AgentPolicyLabError):
+    """A scenario file is missing or invalid."""

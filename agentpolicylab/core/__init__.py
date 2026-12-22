@@ -8,6 +8,7 @@ from agentpolicylab.core.errors import (
     PolicyEvaluationError,
     PolicyEvaluatorUnavailableError,
     PolicyNotFoundError,
+    ScenarioError,
 )
 from agentpolicylab.core.models import (
     Agent,
@@ -29,5 +30,6 @@ __all__ = [
     "PolicyEvaluatorUnavailableError",
     "PolicyNotFoundError",
     "Resource",
+    "ScenarioError",
     "normalize_file_path",
 ]
