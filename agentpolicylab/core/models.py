@@ -10,8 +10,8 @@ policy evaluation:
   is evaluated as ``/etc/passwd``, not as something under ``/workspace``.
 
 Lexical normalisation does not resolve symlinks and cannot prevent
-time-of-check/time-of-use races. The tool layer (Milestone 2) must re-check the
-real path at execution time. See ``docs/limitations.md``.
+time-of-check/time-of-use races. :class:`~agentpolicylab.tools.guard.ToolGuard`
+re-checks the real path before a tool runs. See ``docs/limitations.md``.
 """
 
 from __future__ import annotations
