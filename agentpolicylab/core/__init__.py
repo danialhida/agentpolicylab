@@ -2,6 +2,7 @@
 
 from agentpolicylab.core.errors import (
     AgentPolicyLabError,
+    AuditError,
     InvalidRequestError,
     PolicyError,
     PolicyEvaluationError,
@@ -19,6 +20,7 @@ from agentpolicylab.core.models import (
 __all__ = [
     "Agent",
     "AgentPolicyLabError",
+    "AuditError",
     "AuthorizationRequest",
     "Decision",
     "InvalidRequestError",

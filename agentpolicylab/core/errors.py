@@ -30,3 +30,7 @@ class PolicyEvaluatorUnavailableError(PolicyError):
 
 class PolicyEvaluationError(PolicyError):
     """The policy engine ran but failed, timed out, or returned something unusable."""
+
+
+class AuditError(AgentPolicyLabError):
+    """The audit log could not be opened, read or written."""
