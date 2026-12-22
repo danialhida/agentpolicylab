@@ -12,6 +12,8 @@
 - **Hard links** cannot be told apart from ordinary files, so they are not detected.
 - **Windows file paths** are not supported. Paths must be absolute and use `/`, so with the default
   `resolve_path`, file calls on Windows are denied.
+- **Scenarios only test what they describe.** Passing all of them does not prove a policy is safe.
+- **No human approval.** There is no way yet to hold an action until a person approves it.
 - **No async tools.** They are rejected when the `Tool` is created.
 - **HTTP decisions have no digest.** An OPA server does not say which files it loaded, so only the
   policy version is recorded.

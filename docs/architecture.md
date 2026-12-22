@@ -6,6 +6,7 @@
 | `agentpolicylab.policy` | Loads policy, asks Open Policy Agent, turns every failure into a deny |
 | `agentpolicylab.tools` | Checks a tool call before the tool runs |
 | `agentpolicylab.audit` | Records tool calls in an append-only SQLite log |
+| `agentpolicylab.scenarios` | Runs attack scenarios through the guard on a pretend filesystem |
 
 ## How a tool call is checked
 
