@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 import pytest
 
+from agentpolicylab import Access, SqliteAuditLog, Tool, ToolGuard
 from agentpolicylab.policy.authorizer import Authorizer
 from agentpolicylab.policy.bundle import PolicyBundle
 from agentpolicylab.policy.opa import OpaCliEvaluator, OpaHttpEvaluator
@@ -72,3 +73,25 @@ def test_broken_policy_is_denied(tmp_path_factory: pytest.TempPathFactory, opa_b
     decision = Authorizer(evaluator).authorize(make_request())
     assert decision.allow is False
     assert decision.error == "evaluation_failed"
+
+
+def test_guarded_call_is_audited_with_the_policy_version(
+    cli: Authorizer, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    tool = Tool("read", lambda path: "contents", (Access("file.read", "file", "path"),))
+    with SqliteAuditLog(tmp_path_factory.mktemp("audit") / "audit.db") as audit:
+        guard = ToolGuard(
+            cli,
+            agent_id="research-agent",
+            tools=[tool],
+            resolve_path=lambda path: path,
+            audit=audit,
+        )
+        guard.call("read", {"path": "/workspace/docs/readme.md"})
+        guard.call("read", {"path": "/etc/passwd"})
+        events = audit.events()
+        assert audit.verify().ok
+
+    assert [event.kind for event in events] == ["call.decided", "call.finished", "call.decided"]
+    assert events[0].payload["checks"][0]["policy_version"] == "2026-12-14.1"
+    assert events[2].payload["allowed"] is False
