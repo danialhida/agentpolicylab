@@ -81,6 +81,10 @@ class ToolCallResult:
     * ``FAILED``: the tool was allowed, ran, and raised ``exception``. It may
       have had side effects before that.
 
+    ``error`` is ``audit_failed`` when the audit log could not be written. With
+    ``DENIED`` the tool did not run. With another status it did run, and only
+    the record of how it ended is missing.
+
     ``value`` and ``exception`` are left out of ``repr`` because they can hold
     file contents or secrets that should not end up in logs.
     """
@@ -91,6 +95,7 @@ class ToolCallResult:
     error: str | None = None
     value: Any = field(default=None, repr=False)
     exception: Exception | None = field(default=None, repr=False)
+    call_id: str = ""
 
     @property
     def executed(self) -> bool:
